@@ -1,0 +1,16 @@
+﻿{
+  "Restaurant": [
+    {
+      "RESTAURANT_ID": 999,
+      "NAME": "Dominos",
+      "LOCATION": "Chennai",
+      "FOOD_ITEMS": [
+        {
+          "FD_NAME": "Pizza",
+          "PRICE": "200",
+          "ITEMS_SOLD": 50
+        }
+      ]
+    }
+  ]
+}
