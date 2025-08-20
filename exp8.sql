@@ -1,0 +1,68 @@
+USE CSE9175;
+CREATE TABLE INSERT_LOG (
+    LogID INT IDENTITY PRIMARY KEY,
+    Action VARCHAR(50),
+    TableName VARCHAR(50),
+    InsertedData VARCHAR(500),
+    InsertedAt DATETIME DEFAULT GETDATE()
+);
+
+INSERT INTO RESTAURANT (RESTAURANT_ID, NAME, LOCATION)
+VALUES (301, 'Tasty Bites', 'Madurai'),(401, 'select Tasty', 'karikudi'),
+(381, 'bits and  Bites', 'pudukkottai'),(546, 'konku mess', 'Madurai');
+USE CSE9175;
+GO
+
+CREATE TRIGGER trg_Restaurant_Insert
+ON RESTAURANT
+AFTER INSERT
+AS
+BEGIN
+    -- Log inserted data
+    INSERT INTO INSERT_LOG (Action, TableName, InsertedData)
+    SELECT 'INSERT', 'RESTAURANT', 
+           CONCAT('ID: ', CAST(INSERTED.RESTAURANT_ID AS VARCHAR), ', Name: ', INSERTED.NAME, ', Location: ', INSERTED.LOCATION)
+    FROM INSERTED;
+END;
+
+
+GO
+
+CREATE TRIGGER trg_Restaurant_Delete
+ON RESTAURANT
+AFTER DELETE
+AS
+BEGIN
+    -- Log deleted data
+    INSERT INTO INSERT_LOG (Action, TableName, InsertedData)
+    SELECT 'DELETE', 'RESTAURANT', 
+           CONCAT('ID: ', CAST(DELETED.RESTAURANT_ID AS VARCHAR), ', Name: ', DELETED.NAME, ', Location: ', DELETED.LOCATION)
+    FROM DELETED;
+END;
+
+
+GO
+
+CREATE TRIGGER trg_Restaurant_Update
+ON RESTAURANT
+AFTER UPDATE
+AS
+BEGIN
+    -- Log updated data
+    INSERT INTO INSERT_LOG (Action, TableName, InsertedData)
+    SELECT 'UPDATE', 'RESTAURANT',
+           CONCAT('Old ID: ', CAST(DELETED.RESTAURANT_ID AS VARCHAR), ', New ID: ', CAST(INSERTED.RESTAURANT_ID AS VARCHAR), 
+                  ', Old Name: ', DELETED.NAME, ', New Name: ', INSERTED.NAME,
+                  ', Old Location: ', DELETED.LOCATION, ', New Location: ', INSERTED.LOCATION)
+    FROM DELETED, INSERTED;
+END;
+
+
+SELECT * FROM INSERT_LOG;
+
+DELETE FROM RESTAURANT WHERE RESTAURANT_ID = 301;
+
+UPDATE RESTAURANT 
+SET NAME = 'South Fiesta', LOCATION = 'Salem' 
+WHERE RESTAURANT_ID = 546;
+

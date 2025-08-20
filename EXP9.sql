@@ -1,0 +1,40 @@
+USE CSE9175
+
+SELECT * FROM FOOD_LIST
+
+SELECT * FROM RESTAURANT
+
+CREATE VIEW VW_RESTAURANT_MENU AS SELECT 
+    R.NAME AS RESTAURANT_NAME,
+    F.FD_NAME,
+    F.PRICE
+
+FROM 
+    RESTAURANT R
+JOIN 
+    FOOD_LIST F ON R.RESTAURANT_ID = F.RESTAURANT_ID;
+
+SELECT * FROM VW_RESTAURANT_MENU;
+
+DROP VIEW VW_RESTAURANT_MENU
+
+CREATE INDEX IDX_FOODLIST_RESTAURANT_ID ON FOOD_LIST(RESTAURANT_ID);
+
+CREATE INDEX IDX_FOODLIST_NAME ON FOOD_LIST(FD_NAME);
+
+CREATE INDEX IDX_ITEMS_SOLD ON FOOD_LIST(ITEMS_SOLD);
+
+SELECT 
+    OBJECT_NAME(i.object_id) AS TableName,
+    i.name AS IndexName,
+    COL_NAME(ic.object_id, ic.column_id) AS ColumnName,
+    i.type_desc AS IndexType,
+    i.is_unique
+FROM 
+    sys.indexes i
+JOIN 
+    sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+WHERE 
+    OBJECT_NAME(i.object_id) = 'FOOD_LIST';
+
+

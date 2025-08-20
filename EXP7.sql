@@ -1,0 +1,51 @@
+
+use CSE9175;
+CREATE LOGIN TestUser WITH PASSWORD = 'sara225__';
+
+USE CSE9175;
+CREATE USER TestUser FOR LOGIN TestUser;
+
+USE CSE9175;
+GO
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Insert new restaurant
+    INSERT INTO RESTAURANT (RESTAURANT_ID, NAME, LOCATION)
+VALUES (201, 'Spicy Treats', 'Chennai');
+
+
+   INSERT INTO FOOD_LIST (RESTAURANT_ID,FD_NAME, PRICE, ITEMS_SOLD)
+VALUES 
+(201, 'Paneer Tikka', '120', 30),
+(201,'Veg Biryani', '150', 50),
+(201,'Butter Naan', '40', 60);
+
+
+    COMMIT TRANSACTION;
+    PRINT 'Transaction committed successfully.';
+END TRY
+BEGIN CATCH
+    ROLLBACK TRANSACTION;
+    PRINT 'Transaction failed and rolled back.';
+    PRINT ERROR_MESSAGE();
+END CATCH;
+
+
+
+GRANT SELECT, INSERT ON FOOD_LIST TO TestUser;
+
+INSERT INTO RESTAURANT (RESTAURANT_ID, NAME, LOCATION)
+VALUES (101, 'Tandoori tribes', 'karikudi');
+
+INSERT INTO FOOD_LIST (RESTAURANT_ID,FD_NAME, PRICE, ITEMS_SOLD)
+VALUES (101,'Chicken Tikka', '180', 25);
+
+
+REVOKE INSERT ON FOOD_LIST FROM TestUser;
+
+select * from FOOD_LIST
+
+select * from RESTAURANT
+
